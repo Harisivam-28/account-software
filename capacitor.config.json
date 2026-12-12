@@ -1,0 +1,15 @@
+{
+  "appId": "com.promotex.aquaflow",
+  "appName": "AquaFlow Water ERP",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#0b132b"
+    }
+  }
+}

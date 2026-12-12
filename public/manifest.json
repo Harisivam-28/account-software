@@ -1,0 +1,18 @@
+{
+  "short_name": "Sri Ganapathy",
+  "name": "Sri Ganapathy Water Suppliers — Water Supply Accounting",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0b132b",
+  "theme_color": "#0284c7",
+  "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["business", "finance", "productivity"]
+}
