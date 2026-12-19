@@ -71,8 +71,6 @@ export default function ClientDirectoryModal({
   // Confirmation dialog state for direct list delete
   const [clientToDelete, setClientToDelete] = useState(null);
 
-  if (!isOpen) return null;
-
   // Extract unique categories for filter dropdown
   const uniqueCategories = useMemo(() => {
     const cats = new Set();
@@ -149,6 +147,8 @@ export default function ClientDirectoryModal({
         }
       });
   }, [clients, search, statusFilter, priorityFilter, categoryFilter, sortBy, clientStatsMap]);
+
+  if (!isOpen) return null;
 
   // Calculate quick metrics
   const totalBilledAll = clients.reduce(
