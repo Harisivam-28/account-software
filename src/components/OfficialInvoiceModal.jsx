@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Printer, Download, FileSpreadsheet, Building2, Calendar } from 'lucide-react';
 import { COMPANY_PROFILE } from '../constants/companyProfile';
 import { formatCurrency, formatNumber } from '../utils/formatters';
@@ -15,6 +15,17 @@ export default function OfficialInvoiceModal({
   const [activeClientId, setActiveClientId] = useState(initialClientId || clients[0]?.id || '');
   const [invoiceDate, setInvoiceDate] = useState(() => new Date().toLocaleDateString('en-GB'));
   const [customPo, setCustomPo] = useState('');
+
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      document.body.classList.remove('printing-invoice');
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('afterprint', handleAfterPrint);
+      document.body.classList.remove('printing-invoice');
+    };
+  }, []);
 
   if (!isOpen) return null;
 
@@ -42,18 +53,29 @@ export default function OfficialInvoiceModal({
   const poNo = customPo || currentClient?.defaultPo || `PO-${(selectedMonth || '202610').replace('-', '')}-401`;
 
   const handlePrint = () => {
+    const previousTitle = document.title;
+    document.title = `Invoice-${invoiceNo}`;
+    document.body.classList.add('printing-invoice');
+
+    const restoreTitle = () => {
+      document.title = previousTitle;
+      document.body.classList.remove('printing-invoice');
+      window.removeEventListener('afterprint', restoreTitle);
+    };
+    window.addEventListener('afterprint', restoreTitle);
+
     window.print();
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay invoice-print-overlay" onClick={onClose}>
       <div
-        className="modal-sheet"
+        className="modal-sheet invoice-print-sheet"
         style={{ maxWidth: 840, background: 'var(--bg-card)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Dialog Bar */}
-        <div className="modal-header">
+        <div className="modal-header no-print">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div className="brand-icon-box" style={{ background: '#107c41', width: 28, height: 28 }}>
               <FileSpreadsheet size={16} color="#fff" />
@@ -91,9 +113,9 @@ export default function OfficialInvoiceModal({
           </div>
         </div>
 
-        <div className="modal-body" style={{ padding: '16px' }}>
+        <div className="modal-body invoice-print-body" style={{ padding: '16px' }}>
           {/* Client & PO Selection Bar */}
-          <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+          <div className="no-print" style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 200 }}>
               <label className="form-label" style={{ fontSize: '0.7rem' }}>Select Client Company:</label>
               <select
@@ -196,6 +218,7 @@ export default function OfficialInvoiceModal({
 
             {/* Bill To & Invoice Info Grid */}
             <div
+              className="invoice-avoid-break"
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1.2fr 1fr',
@@ -288,6 +311,7 @@ export default function OfficialInvoiceModal({
 
             {/* Bottom Summary & Bank Details Section */}
             <div
+              className="invoice-avoid-break"
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1.4fr 1fr',
@@ -345,6 +369,7 @@ export default function OfficialInvoiceModal({
 
             {/* Official Sign-off Stamp */}
             <div
+              className="invoice-avoid-break"
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -363,7 +388,7 @@ export default function OfficialInvoiceModal({
           </div>
         </div>
 
-        <div className="modal-footer">
+        <div className="modal-footer no-print">
           <button className="btn-outline" onClick={onClose}>
             Close
           </button>

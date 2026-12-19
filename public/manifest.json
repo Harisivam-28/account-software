@@ -3,13 +3,14 @@
   "name": "Sri Ganapathy Water Suppliers — Water Supply Accounting",
   "icons": [
     {
-      "src": "./favicon.svg",
+      "src": "/accounting-software/favicon.svg",
       "type": "image/svg+xml",
       "sizes": "192x192 512x512",
       "purpose": "any maskable"
     }
   ],
-  "start_url": "./",
+  "start_url": "/accounting-software/",
+  "scope": "/accounting-software/",
   "background_color": "#0b132b",
   "theme_color": "#0284c7",
   "display": "standalone",
