@@ -48,6 +48,8 @@ import {
   duplicateClientRecord
 } from './utils/clientStorage';
 
+import { openWhatsAppChat, formatWaterOrderWhatsAppMessage } from './utils/whatsapp';
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [currentMonth, setCurrentMonth] = useState('2026-10');
@@ -150,7 +152,22 @@ export default function App() {
 
     const client = clients.find((c) => c.id === newDelivery.clientId);
     const clientName = client ? client.name : 'Client';
-    addToast(`Delivery saved & routed to [${clientName}]'s official sheet!`, 'success');
+    addToast(`Invoice Saved Successfully (${clientName})`, 'success');
+
+    const requiredWaterLiters =
+      (Number(newDelivery.volumeLiters) || 0) * (Number(newDelivery.loads) || 1);
+    const waResult = openWhatsAppChat(
+      formatWaterOrderWhatsAppMessage({
+        companyName: clientName,
+        requiredWaterLiters
+      })
+    );
+
+    if (waResult.ok) {
+      addToast('WhatsApp Message Sent Successfully', 'success');
+    } else {
+      addToast(`WhatsApp Sending Failed: ${waResult.reason}`, 'error');
+    }
   };
 
   const handleSaveSchema = (updatedSections, updatedFields) => {
@@ -581,6 +598,7 @@ export default function App() {
         deliveries={deliveries}
         selectedMonth={currentMonth}
         onExportSingleClient={handleExportSingleClient}
+        showToast={addToast}
       />
 
       {/* Registered Company Profile Modal */}

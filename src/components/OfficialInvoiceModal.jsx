@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Printer, Download, FileSpreadsheet, MessageCircle } from 'lucide-react';
 import { COMPANY_PROFILE } from '../constants/companyProfile';
 import { formatCurrency, formatNumber } from '../utils/formatters';
-import { openWhatsAppChat, formatOfficialInvoiceWhatsAppMessage } from '../utils/whatsapp';
+import { openWhatsAppChat, formatWaterOrderWhatsAppMessage } from '../utils/whatsapp';
 
 export default function OfficialInvoiceModal({
   isOpen,
@@ -11,11 +11,13 @@ export default function OfficialInvoiceModal({
   clients,
   deliveries,
   selectedMonth,
-  onExportSingleClient
+  onExportSingleClient,
+  showToast
 }) {
   const [activeClientId, setActiveClientId] = useState(initialClientId || clients[0]?.id || '');
   const [invoiceDate, setInvoiceDate] = useState(() => new Date().toLocaleDateString('en-GB'));
   const [customPo, setCustomPo] = useState('');
+  const lastWhatsAppAtRef = useRef(0);
 
   useEffect(() => {
     const handleAfterPrint = () => {
@@ -23,21 +25,29 @@ export default function OfficialInvoiceModal({
     };
     window.addEventListener('afterprint', handleAfterPrint);
     const handleSendWhatsApp = () => {
-    openWhatsAppChat(
-      formatOfficialInvoiceWhatsAppMessage({
-        invoiceNo,
-        invoiceDate,
-        poNo,
-        client: currentClient,
-        deliveries: clientDeliveries,
-        subtotal,
-        cgst,
-        sgst,
-        igst,
-        grandTotal,
-        balanceDue
+    const now = Date.now();
+    if (now - lastWhatsAppAtRef.current < 1500) return;
+    lastWhatsAppAtRef.current = now;
+
+    const totalRequiredLiters = clientDeliveries.reduce(
+      (sum, d) => sum + (Number(d.volumeLiters) || 0) * (Number(d.loads) || 1),
+      0
+    );
+
+    const result = openWhatsAppChat(
+      formatWaterOrderWhatsAppMessage({
+        companyName: currentClient?.name || 'Customer',
+        requiredWaterLiters: totalRequiredLiters
       })
     );
+
+    if (showToast) {
+      if (result.ok) {
+        showToast('WhatsApp Message Sent Successfully', 'success');
+      } else {
+        showToast(`WhatsApp Sending Failed: ${result.reason}`, 'error');
+      }
+    }
   };
 
   return () => {
@@ -87,21 +97,29 @@ export default function OfficialInvoiceModal({
   };
 
   const handleSendWhatsApp = () => {
-    openWhatsAppChat(
-      formatOfficialInvoiceWhatsAppMessage({
-        invoiceNo,
-        invoiceDate,
-        poNo,
-        client: currentClient,
-        deliveries: clientDeliveries,
-        subtotal,
-        cgst,
-        sgst,
-        igst,
-        grandTotal,
-        balanceDue
+    const now = Date.now();
+    if (now - lastWhatsAppAtRef.current < 1500) return;
+    lastWhatsAppAtRef.current = now;
+
+    const totalRequiredLiters = clientDeliveries.reduce(
+      (sum, d) => sum + (Number(d.volumeLiters) || 0) * (Number(d.loads) || 1),
+      0
+    );
+
+    const result = openWhatsAppChat(
+      formatWaterOrderWhatsAppMessage({
+        companyName: currentClient?.name || 'Customer',
+        requiredWaterLiters: totalRequiredLiters
       })
     );
+
+    if (showToast) {
+      if (result.ok) {
+        showToast('WhatsApp Message Sent Successfully', 'success');
+      } else {
+        showToast(`WhatsApp Sending Failed: ${result.reason}`, 'error');
+      }
+    }
   };
 
   return (
@@ -334,21 +352,29 @@ export default function OfficialInvoiceModal({
                   clientDeliveries.map((del, idx) => {
                     const loads = del.loads || 1;
                     const handleSendWhatsApp = () => {
-    openWhatsAppChat(
-      formatOfficialInvoiceWhatsAppMessage({
-        invoiceNo,
-        invoiceDate,
-        poNo,
-        client: currentClient,
-        deliveries: clientDeliveries,
-        subtotal,
-        cgst,
-        sgst,
-        igst,
-        grandTotal,
-        balanceDue
+    const now = Date.now();
+    if (now - lastWhatsAppAtRef.current < 1500) return;
+    lastWhatsAppAtRef.current = now;
+
+    const totalRequiredLiters = clientDeliveries.reduce(
+      (sum, d) => sum + (Number(d.volumeLiters) || 0) * (Number(d.loads) || 1),
+      0
+    );
+
+    const result = openWhatsAppChat(
+      formatWaterOrderWhatsAppMessage({
+        companyName: currentClient?.name || 'Customer',
+        requiredWaterLiters: totalRequiredLiters
       })
     );
+
+    if (showToast) {
+      if (result.ok) {
+        showToast('WhatsApp Message Sent Successfully', 'success');
+      } else {
+        showToast(`WhatsApp Sending Failed: ${result.reason}`, 'error');
+      }
+    }
   };
 
   return (

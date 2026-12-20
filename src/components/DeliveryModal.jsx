@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Droplets, Truck, User, Calendar, FileText, Check, DollarSign } from 'lucide-react';
 import { WATER_CATEGORIES, TANKER_PRESETS } from '../constants/initialData';
 import { formatCurrency } from '../utils/formatters';
-import { openWhatsAppChat, formatDeliveryInvoiceWhatsAppMessage } from '../utils/whatsapp';
 
 export default function DeliveryModal({ isOpen, onClose, onSave, clients, lorries, drivers }) {
   const [clientId, setClientId] = useState('');
@@ -21,10 +20,14 @@ export default function DeliveryModal({ isOpen, onClose, onSave, clients, lorrie
   const [paymentStatus, setPaymentStatus] = useState('Paid');
   const [notes, setNotes] = useState('');
   const [clientSearch, setClientSearch] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   // Set initial default lorry and driver when opened
   useEffect(() => {
     if (isOpen) {
+      submittingRef.current = false;
+      setIsSubmitting(false);
       if (clients.length > 0 && !clientId) {
         const first = clients[0];
         setClientId(first.id);
@@ -77,44 +80,43 @@ export default function DeliveryModal({ isOpen, onClose, onSave, clients, lorrie
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     if (!clientId) {
       alert('Please select a client');
       return;
     }
 
-    const newDelivery = {
-      id: `DEL-${Date.now()}`,
-      date,
-      time,
-      clientId,
-      waterCategory,
-      volumeLiters: Number(volumeLiters),
-      loads: Number(loads) || 1,
-      unit: unit || 'Unit 1',
-      poNo: poNo || `PO-2026-${Math.floor(100 + Math.random() * 900)}`,
-      ratePerLiter: Number(ratePerLiter),
-      totalAmount: finalAmount,
-      lorryId,
-      driverId,
-      challanNo: challanNo || `CH-${Math.floor(1000 + Math.random() * 9000)}`,
-      paymentStatus,
-      notes
-    };
+    submittingRef.current = true;
+    setIsSubmitting(true);
 
-    const client = clients.find((c) => c.id === clientId);
-    const lorry = lorries.find((l) => l.id === lorryId);
-    const driver = drivers.find((d) => d.id === driverId);
+    try {
+      const newDelivery = {
+        id: `DEL-${Date.now()}`,
+        date,
+        time,
+        clientId,
+        waterCategory,
+        volumeLiters: Number(volumeLiters),
+        loads: Number(loads) || 1,
+        unit: unit || 'Unit 1',
+        poNo: poNo || `PO-2026-${Math.floor(100 + Math.random() * 900)}`,
+        ratePerLiter: Number(ratePerLiter),
+        totalAmount: finalAmount,
+        lorryId,
+        driverId,
+        challanNo: challanNo || `CH-${Math.floor(1000 + Math.random() * 9000)}`,
+        paymentStatus,
+        notes
+      };
 
-    onSave(newDelivery);
-    onClose();
-    openWhatsAppChat(
-      formatDeliveryInvoiceWhatsAppMessage({
-        delivery: newDelivery,
-        client,
-        lorry,
-        driver
-      })
-    );
+      onSave(newDelivery);
+      onClose();
+    } catch (err) {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+      throw err;
+    }
   };
 
   // Filter clients for dropdown
@@ -425,9 +427,9 @@ export default function DeliveryModal({ isOpen, onClose, onSave, clients, lorrie
             <button type="button" className="btn-outline" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary" disabled={isSubmitting}>
               <Check size={16} />
-              <span>Save & Route to Client Sheet</span>
+              <span>{isSubmitting ? 'Saving...' : 'Save Invoice'}</span>
             </button>
           </div>
         </form>
