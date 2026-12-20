@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Droplets, Truck, User, Calendar, FileText, Check, DollarSign } from 'lucide-react';
 import { WATER_CATEGORIES, TANKER_PRESETS } from '../constants/initialData';
 import { formatCurrency } from '../utils/formatters';
+import { openWhatsAppChat, formatDeliveryInvoiceWhatsAppMessage } from '../utils/whatsapp';
 
 export default function DeliveryModal({ isOpen, onClose, onSave, clients, lorries, drivers }) {
   const [clientId, setClientId] = useState('');
@@ -100,8 +101,20 @@ export default function DeliveryModal({ isOpen, onClose, onSave, clients, lorrie
       notes
     };
 
+    const client = clients.find((c) => c.id === clientId);
+    const lorry = lorries.find((l) => l.id === lorryId);
+    const driver = drivers.find((d) => d.id === driverId);
+
     onSave(newDelivery);
     onClose();
+    openWhatsAppChat(
+      formatDeliveryInvoiceWhatsAppMessage({
+        delivery: newDelivery,
+        client,
+        lorry,
+        driver
+      })
+    );
   };
 
   // Filter clients for dropdown

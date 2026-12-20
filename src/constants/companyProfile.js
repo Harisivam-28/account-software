@@ -8,8 +8,9 @@ export const COMPANY_PROFILE = {
   city: "Sulur, Coimbatore",
   pincode: "641402",
   state: "Tamil Nadu (33)",
-  phones: ["9842225575", "9787777996"],
-  phoneDisplay: "9842225575, 9787777996",
+  phones: ["9842225575", "9787777996", "7904717082"],
+  phoneDisplay: "9842225575, 9787777996, 7904717082",
+  whatsappNumber: "917904717082",
   gstin: "33BHYPB1144G1ZJ",
   bank: {
     accountName: "SRI GANAPATHY WATER SUPPLIERS",

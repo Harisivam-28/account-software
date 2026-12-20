@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Printer, Download, FileSpreadsheet, Building2, Calendar } from 'lucide-react';
+import { X, Printer, Download, FileSpreadsheet, MessageCircle } from 'lucide-react';
 import { COMPANY_PROFILE } from '../constants/companyProfile';
 import { formatCurrency, formatNumber } from '../utils/formatters';
+import { openWhatsAppChat, formatOfficialInvoiceWhatsAppMessage } from '../utils/whatsapp';
 
 export default function OfficialInvoiceModal({
   isOpen,
@@ -21,7 +22,25 @@ export default function OfficialInvoiceModal({
       document.body.classList.remove('printing-invoice');
     };
     window.addEventListener('afterprint', handleAfterPrint);
-    return () => {
+    const handleSendWhatsApp = () => {
+    openWhatsAppChat(
+      formatOfficialInvoiceWhatsAppMessage({
+        invoiceNo,
+        invoiceDate,
+        poNo,
+        client: currentClient,
+        deliveries: clientDeliveries,
+        subtotal,
+        cgst,
+        sgst,
+        igst,
+        grandTotal,
+        balanceDue
+      })
+    );
+  };
+
+  return () => {
       window.removeEventListener('afterprint', handleAfterPrint);
       document.body.classList.remove('printing-invoice');
     };
@@ -67,6 +86,24 @@ export default function OfficialInvoiceModal({
     window.print();
   };
 
+  const handleSendWhatsApp = () => {
+    openWhatsAppChat(
+      formatOfficialInvoiceWhatsAppMessage({
+        invoiceNo,
+        invoiceDate,
+        poNo,
+        client: currentClient,
+        deliveries: clientDeliveries,
+        subtotal,
+        cgst,
+        sgst,
+        igst,
+        grandTotal,
+        balanceDue
+      })
+    );
+  };
+
   return (
     <div className="modal-overlay invoice-print-overlay" onClick={onClose}>
       <div
@@ -89,6 +126,21 @@ export default function OfficialInvoiceModal({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              className="btn-outline"
+              style={{
+                padding: '6px 12px',
+                fontSize: '0.74rem',
+                borderColor: '#16a34a',
+                color: '#16a34a'
+              }}
+              onClick={handleSendWhatsApp}
+              title={`Send invoice on WhatsApp (${COMPANY_PROFILE.whatsappNumber})`}
+            >
+              <MessageCircle size={13} />
+              <span>WhatsApp</span>
+            </button>
+
             <button
               className="btn-outline"
               style={{ padding: '6px 12px', fontSize: '0.74rem' }}
@@ -281,7 +333,25 @@ export default function OfficialInvoiceModal({
                 ) : (
                   clientDeliveries.map((del, idx) => {
                     const loads = del.loads || 1;
-                    return (
+                    const handleSendWhatsApp = () => {
+    openWhatsAppChat(
+      formatOfficialInvoiceWhatsAppMessage({
+        invoiceNo,
+        invoiceDate,
+        poNo,
+        client: currentClient,
+        deliveries: clientDeliveries,
+        subtotal,
+        cgst,
+        sgst,
+        igst,
+        grandTotal,
+        balanceDue
+      })
+    );
+  };
+
+  return (
                       <tr key={del.id || idx} style={{ borderBottom: '1px solid #e5e7eb' }}>
                         <td style={{ borderRight: '1px solid #000000', padding: '6px 4px', textAlign: 'center' }}>{idx + 1}</td>
                         <td style={{ borderRight: '1px solid #000000', padding: '6px 8px', fontWeight: 600 }}>{currentClient?.name}</td>
